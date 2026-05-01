@@ -6,9 +6,8 @@ import tempfile
 import os
 
 # Initialize Groq client
-import os
-import os
 client = groq.Groq(api_key=os.environ.get("GROQ_API_KEY"))
+
 # Page config
 st.set_page_config(
     page_title="AI Document Summarizer",
@@ -245,12 +244,11 @@ if uploaded_file is not None:
                 response = client.chat.completions.create(
                     model="llama-3.3-70b-versatile",
                     messages=[
-                        {"role": "user", "content": f"{lang_prompt} Please provide a {summary_type} of the following document:\n\n{text}"}
+                        {"role": "user", "content": f"{lang_prompt} Please provide a {summary_type} of the following document:\n\n{text[:8000]}"}
                     ]
                 )
                 summary = response.choices[0].message.content
 
-                # Save to history
                 st.session_state.summary_history.append({
                     "file": uploaded_file.name,
                     "type": summary_type,
@@ -262,7 +260,6 @@ if uploaded_file is not None:
                 st.write(summary)
                 st.divider()
 
-                # Copy to clipboard
                 st.markdown(f"""
                 <textarea id="summaryText" style="position:absolute;left:-9999px;">{summary}</textarea>
                 <button onclick="navigator.clipboard.writeText(document.getElementById('summaryText').value);this.innerText='✅ Copied!';"
@@ -294,7 +291,6 @@ if uploaded_file is not None:
         st.subheader("❓ Ask Questions")
         st.divider()
 
-        # Chat history
         for chat in st.session_state.chat_history:
             with st.chat_message(chat["role"]):
                 st.write(chat["content"])
@@ -309,7 +305,9 @@ if uploaded_file is not None:
                     response = client.chat.completions.create(
                         model="llama-3.3-70b-versatile",
                         messages=[
-                            {"role": "user", "content": f"{lang_prompt} Please provide a {summary_type} of the following document:\n\n{text[:8000]}"}
+                            {"role": "system", "content": f"You are a helpful assistant. Answer questions based on this document:\n\n{text[:8000]}"},
+                            *[{"role": c["role"], "content": c["content"]} for c in st.session_state.chat_history]
+                        ]
                     )
                     answer = response.choices[0].message.content
                     st.write(answer)
@@ -326,7 +324,8 @@ if uploaded_file is not None:
                     response = client.chat.completions.create(
                         model="llama-3.3-70b-versatile",
                         messages=[
-                            {"role": "user", "content": f"{lang_prompt} Please provide a {summary_type} of the following document:\n\n{text[:8000]}"}
+                            {"role": "user", "content": f"Extract exactly 10 most important keywords from this document. Return ONLY the keywords separated by commas, nothing else:\n\n{text[:8000]}"}
+                        ]
                     )
                     keywords = response.choices[0].message.content.split(",")
                     st.markdown("**🔑 Top Keywords:**")
@@ -339,7 +338,8 @@ if uploaded_file is not None:
                     response = client.chat.completions.create(
                         model="llama-3.3-70b-versatile",
                         messages=[
-                           {"role": "user", "content": f"{lang_prompt} Please provide a {summary_type} of the following document:\n\n{text[:8000]}"}
+                            {"role": "user", "content": f"Analyze the sentiment of this document. Reply with ONLY one word: Positive, Negative, or Neutral:\n\n{text[:8000]}"}
+                        ]
                     )
                     sentiment = response.choices[0].message.content.strip()
 
