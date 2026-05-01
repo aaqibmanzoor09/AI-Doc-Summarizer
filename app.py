@@ -8,7 +8,6 @@ import os
 # Initialize Groq client
 import os
 client = groq.Groq(api_key=os.environ.get("GROQ_API_KEY"))
-                   )
 
 # Page config
 st.set_page_config(
