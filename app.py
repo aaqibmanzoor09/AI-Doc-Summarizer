@@ -7,6 +7,8 @@ import os
 
 # Initialize Groq client
 client = groq.Groq(api_key=os.environ.get("GROQ_API_KEY"))
+MODEL = MODEL = "openai/gpt-oss-120b"
+
 
 # Page config
 st.set_page_config(
@@ -195,7 +197,7 @@ if uploaded_file is not None:
         with pdfplumber.open(uploaded_file) as pdf:
             text = ""
             for page in pdf.pages:
-                text += page.extract_text()
+                text += page.extract_text() or ""
             total_pages = len(pdf.pages)
     else:
         text = uploaded_file.read().decode("utf-8")
@@ -242,7 +244,8 @@ if uploaded_file is not None:
                     lang_prompt = "Respond in English."
 
                 response = client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
+                   model=MODEL,
+                   
                     messages=[
                         {"role": "user", "content": f"{lang_prompt} Please provide a {summary_type} of the following document:\n\n{text[:8000]}"}
                     ]
@@ -303,7 +306,7 @@ if uploaded_file is not None:
             with st.chat_message("assistant"):
                 with st.spinner("AI is thinking..."):
                     response = client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                        model=MODEL,
                         messages=[
                             {"role": "system", "content": f"You are a helpful assistant. Answer questions based on this document:\n\n{text[:8000]}"},
                             *[{"role": c["role"], "content": c["content"]} for c in st.session_state.chat_history]
@@ -322,7 +325,7 @@ if uploaded_file is not None:
             if st.button("🔑 Extract Keywords"):
                 with st.spinner("Extracting keywords..."):
                     response = client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                        model=MODEL,
                         messages=[
                             {"role": "user", "content": f"Extract exactly 10 most important keywords from this document. Return ONLY the keywords separated by commas, nothing else:\n\n{text[:8000]}"}
                         ]
@@ -336,7 +339,7 @@ if uploaded_file is not None:
             if st.button("🎯 Analyze Sentiment"):
                 with st.spinner("Analyzing sentiment..."):
                     response = client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                        model=MODEL,
                         messages=[
                             {"role": "user", "content": f"Analyze the sentiment of this document. Reply with ONLY one word: Positive, Negative, or Neutral:\n\n{text[:8000]}"}
                         ]
@@ -370,3 +373,4 @@ if uploaded_file is not None:
 
 else:
     st.info("👆 Please upload a PDF or TXT file to get started!")
+    
